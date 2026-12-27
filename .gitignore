@@ -1,0 +1,23 @@
+# API keys
+.env
+.env.*
+
+# Virtual environment
+.venv/
+venv/
+
+# PyCharm files
+.idea/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Model weights
+*.pt
+*.h5
+*.keras
+
+# Local test images
+test_images/
+results/*_annotated.jpg
