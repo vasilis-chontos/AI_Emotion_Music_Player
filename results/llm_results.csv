@@ -1,0 +1,8 @@
+﻿Image,Detected_Objects,Predicted_Emotions,LLM_Description,Response_Time_s,Status
+image1.jpg,"{""person"": 2}","[""happy"", ""happy""]",The image contains two people. Both are predicted to have happy facial expressions.,0.7070024999557063,Success
+image2.jpg,"{""person"": 1}","[""neutral""]",The image shows a single person. The person’s facial expression is predicted to be neutral.,0.3503952999599278,Success
+image3.jpg,"{""person"": 1}","[""neutral""]",A single person is visible in the image. Their facial expression appears neutral.,0.3751874999143183,Success
+image4.jpg,"{""person"": 2}","[""sad"", ""sad""]",The image contains two people. Both are predicted to have sad facial expressions.,0.2474799999035895,Success
+image5.jpg,"{""person"": 1}","[""surprise""]",A single person is visible in the image. Their facial expression is predicted to be surprise.,0.22507240006234497,Success
+image6.jpg,"{""person"": 1}","[""sad""]",The image contains a single person. The person appears to have a sad facial expression.,0.4979779999703169,Success
+image7.jpg,"{""person"": 1}","[""sad""]",The image contains a single person. The person appears to have a sad facial expression.,0.4117895000381395,Success
