@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI Emotion Music Player</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            color: #1e293b;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px #00000012;
+        }
+
+        header {
+            background: #1e293b;
+            color: white;
+            padding: 25px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        header p {
+            color: #cbd5e1;
+            margin-bottom: 0;
+        }
+
+        .chat {
+            min-height: 350px;
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .message {
+            padding: 16px;
+            border-radius: 12px;
+            max-width: 85%;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .assistant {
+            background: #f1f5f9;
+            align-self: flex-start;
+        }
+
+        .user {
+            background: #dbeafe;
+            align-self: flex-end;
+        }
+
+        .message h3 {
+            margin: 15px 0 8px;
+            font-size: 16px;
+        }
+
+        .message img {
+            max-width: 100%;
+            max-height: 300px;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 5px 10px;
+            border-radius: 6px;
+            margin: 3px;
+        }
+
+        form {
+            border-top: 1px solid #e2e8f0;
+            padding: 20px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 10px;
+            max-width: 100%;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        button:disabled {
+            background: #94a3b8;
+            cursor: wait;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        #loading {
+            display: none;
+            padding: 0 20px 20px;
+            color: #475569;
+        }
+
+        @media (max-width: 600px) {
+
+            .message {
+                max-width: 100%;
+            }
+
+            .chat {
+                padding: 15px;
+            }
+
+            form {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+
+        <h1>AI Emotion Music Player</h1>
+
+        <p>Image Analysis and AI Music Recommendations</p>
+
+    </header>
+
+    <main class="chat">
+
+        <div class="message assistant">
+
+            <strong>AI Assistant</strong>
+
+            <p>
+                Upload an image to detect objects,
+                recognise facial expressions and receive
+                an AI-generated description and music recommendation.
+            </p>
+
+        </div>
+
+        {% if filename %}
+
+        <div class="message user">
+
+            <strong>You</strong>
+
+            <p>{{ filename }}</p>
+
+            {% if image_data %}
+
+            <img src="{{ image_data }}"
+                 alt="Analysed image">
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+
+        {% if description %}
+
+        <div class="message assistant">
+
+            <strong>AI Assistant</strong>
+
+            <h3>Detected Objects</h3>
+
+            {% for object, count in objects.items() %}
+
+            <span class="tag">
+                {{ object }}: {{ count }}
+            </span>
+
+            {% else %}
+
+            <p>No objects detected.</p>
+
+            {% endfor %}
+
+
+            <h3>Predicted Facial Expressions</h3>
+
+            {% for emotion in emotions %}
+
+            <span class="tag">{{ emotion }}</span>
+
+            {% else %}
+
+            <p>No facial expressions detected.</p>
+
+            {% endfor %}
+
+
+            <h3>AI Image Description</h3>
+
+            <p>{{ description }}</p>
+
+
+            {% if recommendation %}
+
+            <h3>Music Recommendation</h3>
+
+            <p>{{ recommendation }}</p>
+
+            {% endif %}
+
+        </div>
+
+        {% endif %}
+
+
+        {% if error %}
+
+        <div class="error" role="alert">
+            {{ error }}
+        </div>
+
+        {% endif %}
+
+    </main>
+
+
+    <form method="POST"
+          enctype="multipart/form-data"
+          id="uploadForm">
+
+        <input type="file"
+               name="image"
+               accept="image/jpeg,image/png,image/webp"
+               aria-label="Upload image"
+               required>
+
+        <button type="submit" id="submitButton">
+            Analyze Image
+        </button>
+
+    </form>
+
+    <div id="loading" role="status" aria-live="polite">
+        Analyzing image. Please wait...
+    </div>
+
+</div>
+
+
+<script>
+
+    document.getElementById("uploadForm")
+        .addEventListener("submit", function () {
+
+            document.getElementById("submitButton")
+                .disabled = true;
+
+            document.getElementById("submitButton")
+                .textContent = "Processing...";
+
+            document.getElementById("loading")
+                .style.display = "block";
+
+            setTimeout(function () {
+
+                document.getElementById("loading")
+                    .textContent =
+                    "Analysis is taking longer than usual. Please wait...";
+
+            }, 10000);
+
+        });
+
+</script>
+
+</body>
+</html>
